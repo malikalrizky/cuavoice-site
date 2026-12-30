@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="description" content="CuaVoice is an experimental menu-bar assistant for Apple Silicon Macs: voice, direct commands, visible results, and notification watches.">
+<title>CuaVoice — Speak or type. Stay in your workflow.</title>
+<style>
+:root {
+  --ink:#142435; --navy:#1b3046; --deep:#14283c; --paper:#f5f7f7;
+  --white:#fff; --line:#dce5e7; --muted:#526676; --teal:#16766d;
+  --mint:#bde8d3; --aqua:#66c8bb; --coral:#e4a17f; --chart2:#b56746;
+  --radius:18px; --max:1196px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  color:var(--ink); background:var(--paper); font-synthesis:none;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;line-height:1.55;font-size:16px}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:3px}
+button{font:inherit}
+button,a{-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid #bc683f;outline-offset:4px}
+img,svg{display:block;max-width:100%}
+.wrap{max-width:var(--max);margin-inline:auto;padding-inline:30px}
+.site-head{background:var(--deep);color:#edf5f7;border-bottom:1px solid rgba(255,255,255,.12)}
+.nav{min-height:78px;display:flex;align-items:center;justify-content:space-between;gap:25px}
+.brand{display:inline-flex;align-items:center;gap:11px;font-size:20px;font-weight:750;letter-spacing:-.6px;text-decoration:none}
+.brand-icon{height:35px;width:35px;display:grid;place-items:center;border:1px solid #557282;background:#203e50;border-radius:11px}
+.brand-icon svg{width:24px;height:24px}
+.nav-links{display:flex;gap:26px;align-items:center;font-size:13px;font-weight:600;color:#c9d9df}
+.nav-links a{text-decoration:none}
+.nav-links a:hover{text-decoration:underline}
+.status-pill{display:inline-flex;align-items:center;gap:8px;border:1px solid #4e6c79;border-radius:100px;padding:7px 12px;font-size:12px;color:#e2efef;white-space:nowrap}
+.status-pill i,.signal-dot{width:8px;height:8px;background:#8de0b5;border-radius:50%;display:inline-block;flex:none}
+.hero{background:var(--deep);color:#f6fafa;padding:78px 0 75px;position:relative;overflow:hidden}
+.hero-grid{display:grid;grid-template-columns:1fr 1.03fr;gap:65px;align-items:center}
+.hero-copy{max-width:580px}
+.tag{display:inline-flex;align-items:center;gap:9px;font-size:13px;font-weight:600;color:#c8d9df;letter-spacing:.01em}
+.tag::before{content:"";height:1px;width:24px;background:#8acdb8}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(45px,5.2vw,76px);line-height:1.02;letter-spacing:-.067em;font-weight:760;max-width:12ch;margin:19px 0 25px}
+.hero-copy>p{font-size:clamp(16px,1.45vw,19px);line-height:1.64;max-width:37rem;color:#d8e5e8}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:31px 0 19px}
+.button{border-radius:9px;min-height:46px;display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;padding:11px 19px;text-decoration:none;gap:8px}
+.button.primary{background:var(--mint);color:#173b35}
+.button.primary:hover{background:#d7f5e4}
+.button.secondary{border:1px solid #5a7785;color:#f4f7f7}
+.button.secondary:hover{background:#28465a}
+.button.dark{background:var(--deep);color:white}
+.button.light{border:1px solid #b6c8cf;background:var(--white);color:var(--ink)}
+.micro{font-size:12px;color:#afc2cb;line-height:1.5}
+.demo-stage{position:relative;isolation:isolate;padding:24px 15px 15px}
+.demo-stage::before{content:"";position:absolute;inset:0 0 12px;background:#203a4e;border:1px solid #426170;border-radius:24px;transform:rotate(2deg);z-index:-1}
+.demo-window{border:1px solid #64828b;border-radius:17px;background:#edf4f2;color:var(--ink);overflow:hidden;box-shadow:0 22px 55px #0c192b55}
+.menu-strip{padding:10px 13px;background:#e2ebea;display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid #cddbdc;font-size:11px;font-weight:650}
+.menu-left{display:flex;align-items:center;gap:7px}
+.menu-right{white-space:nowrap;color:#426356}
+.mock-traffic{display:flex;gap:5px}
+.mock-traffic span{width:8px;height:8px;display:block;border-radius:50%;background:#d28479}
+.mock-traffic span:nth-child(2){background:#d2b174}
+.mock-traffic span:nth-child(3){background:#80b292}
+.mock-desktop{padding:25px 23px 23px;background:linear-gradient(130deg,#e8f2ef 0%,#dcebe7 50%,#d6e4ed 100%);min-height:335px;position:relative}
+.mock-desktop::before{content:"";position:absolute;left:0;top:20px;right:0;height:90px;background-image:radial-gradient(#93b3b2 1px,transparent 1px);background-size:13px 13px;opacity:.25;pointer-events:none}
+.mock-heading{position:relative;display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:17px}
+.mock-heading>strong{font-size:13px}
+.mock-heading>span{font-size:10px;color:#4c6971;border:1px solid #b1c5ca;background:#eef7f6;padding:4px 8px;border-radius:6px;white-space:nowrap}
+.mock-panel{position:relative;max-width:390px;margin:auto;background:#fff;border:1px solid #c3d6d8;border-radius:13px;box-shadow:0 10px 30px #1e4f5517;padding:18px 17px}
+.mock-title{display:flex;gap:10px;align-items:center;font-size:16px;font-weight:750}
+.mock-title svg{width:28px;height:28px;flex:none}
+.mock-sub{font-size:11px;color:#526e70;margin:6px 0 13px}
+.commandbox{background:#f2f7f6;border:1px solid #96b8b3;border-radius:9px;min-height:56px;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 11px;font-size:13px;font-weight:650}
+.commandbox code{font:inherit;overflow-wrap:anywhere}
+.run-label{color:#fff;background:#216a62;padding:7px 11px;border-radius:6px;font-size:11px;flex-shrink:0}
+.mock-result{display:flex;gap:8px;align-items:flex-start;color:#31594e;margin-top:13px;font-size:11.5px;line-height:1.43}
+.mock-check{color:#146a55;display:inline-flex;width:17px;height:17px;align-items:center;justify-content:center;border-radius:50%;background:#e1f3e8;font-weight:800;flex:none}
+.demo-tabs{display:flex;flex-wrap:wrap;gap:6px;position:relative;margin-top:20px;justify-content:center}
+.demo-tabs button{cursor:pointer;min-height:32px;border:1px solid #a2bdbe;background:#eff7f5;border-radius:7px;color:#355457;padding:6px 10px;font-size:11px;font-weight:650}
+.demo-tabs button[aria-pressed="true"]{background:#216a62;border-color:#216a62;color:#fff}
+.demo-caption{font-size:11px;color:#b5c9cf;text-align:center;margin-top:13px}
+.signal-strip{background:#fff;border-bottom:1px solid var(--line)}
+.signal-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0;min-height:105px;align-items:center}
+.signal-item{padding:15px 25px;display:flex;align-items:center;gap:14px;border-left:1px solid var(--line)}
+.signal-item:first-child{border-left:none;padding-left:0}
+.signal-item svg{width:34px;height:34px;flex:none;stroke:var(--teal);stroke-width:1.7;fill:none}
+.signal-item strong{font-size:15px;font-weight:720;display:block;letter-spacing:-.25px}
+.signal-item span{color:var(--muted);font-size:12px;display:block;margin-top:2px}
+section{padding:86px 0}
+.section-head{display:grid;grid-template-columns:1.08fr 1fr;gap:40px;align-items:end;margin-bottom:35px}
+.section-head h2{font-size:clamp(31px,4.1vw,51px);line-height:1.07;letter-spacing:-.052em;font-weight:740}
+.section-head p{color:var(--muted);max-width:36rem;font-size:15.5px;line-height:1.65}
+.features{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:16px}
+.feature{min-width:0;border:1px solid var(--line);border-radius:15px;background:#fff;padding:21px;display:flex;flex-direction:column;justify-content:flex-start;gap:14px}
+.feature:first-child{border-color:#8cbbb5;background:#f4faf7}
+.feature-visual{height:132px;display:grid;place-items:center;background:#e9f2f1;border-radius:9px;color:#225e57;overflow:hidden}
+.feature-visual svg{width:100%;height:100%}
+.feature h3{font-size:21px;line-height:1.14;letter-spacing:-.5px;font-weight:720}
+.feature p{font-size:13.5px;color:var(--muted);line-height:1.6}
+.feature-list{list-style:none;padding:0;margin:0;display:grid;gap:7px;font-size:12.5px}
+.feature-list li{display:flex;gap:7px;align-items:baseline}
+.feature-list li::before{content:"✓";color:var(--teal);font-weight:800}
+.flow{margin-top:28px;border-top:1px solid var(--line);padding-top:25px}
+.flow-heading{display:flex;justify-content:space-between;gap:20px;align-items:baseline;margin-bottom:14px}
+.flow-heading h3{font-size:20px;font-weight:700;letter-spacing:-.5px}
+.flow-heading p{color:var(--muted);font-size:12px}
+.pipeline{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px}
+.pipe-step{position:relative;padding:17px 15px;background:#e8f0f2;border-radius:9px;min-width:0}
+.pipe-step:not(:last-child)::after{content:"›";position:absolute;right:-18px;top:43%;font-size:25px;color:#77979d;line-height:1}
+.pipe-step strong{display:block;font-size:13.5px;color:#1e464c}
+.pipe-step span{font-size:12px;line-height:1.45;color:#4b6370;display:block;margin-top:5px}
+.bench{background:#eaf0f2;border-block:1px solid #dae4e7}
+.metrics-grid{display:grid;grid-template-columns:1.45fr 1fr;gap:18px;align-items:stretch}
+.chart-panel,.coverage-panel{background:#fff;border:1px solid #d9e3e5;border-radius:var(--radius);padding:26px;min-width:0}
+.chart-head{display:flex;align-items:baseline;justify-content:space-between;gap:15px;margin-bottom:18px}
+.chart-head h3,.coverage-panel h3{font-size:19px;font-weight:720;letter-spacing:-.45px}
+.chart-head span{font-size:11px;color:var(--muted)}
+.legend{display:flex;gap:16px;align-items:center;font-size:12px;color:var(--muted);margin:0 0 16px}
+.legend i{width:11px;height:11px;display:inline-block;vertical-align:-1px;border-radius:2px;background:var(--teal);margin-right:5px}
+.legend .p95{background:var(--chart2)}
+.chart-axis{display:grid;grid-template-columns:145px 1fr;gap:13px;align-items:center;margin-bottom:7px}
+.ticks{display:flex;justify-content:space-between;color:#617b88;font-size:10px;padding-right:57px}
+.bar-group{display:grid;grid-template-columns:145px 1fr;gap:13px;align-items:center;padding:12px 0;border-top:1px solid #e8eeee}
+.bar-label strong{display:block;font-size:12.5px;font-weight:700}
+.bar-label span{display:block;line-height:1.35;color:var(--muted);font-size:10.5px;margin-top:3px}
+.bar-pair{display:grid;gap:5px}
+.bar-row{display:flex;align-items:center;gap:8px;height:18px}
+.track{height:12px;flex:1;min-width:0;border-radius:3px;background:repeating-linear-gradient(to right,#dce7e9 0,#dce7e9 1px,#f0f5f5 1px,#f0f5f5 25%);position:relative}
+.fill{display:block;width:var(--w);background:var(--teal);border-radius:3px;height:100%}
+.bar-row.tail .fill{background:var(--chart2)}
+.bar-number{font-size:11.5px;font-variant-numeric:tabular-nums;font-weight:700;width:49px;text-align:right;white-space:nowrap}
+.chart-note{font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:13px;margin-top:14px;line-height:1.55}
+.coverage-panel{display:flex;flex-direction:column;gap:18px}
+.coverage-top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.coverage-big{font-size:clamp(38px,4.5vw,59px);line-height:.95;font-weight:750;letter-spacing:-.06em;font-variant-numeric:tabular-nums;color:var(--teal)}
+.coverage-delta{font-size:13px;color:#335d52;font-weight:700;background:#e4f1e8;padding:6px 8px;border-radius:6px;white-space:nowrap}
+.coverage-bars{height:150px;border-bottom:1px solid #d9e4e4;display:flex;align-items:flex-end;justify-content:center;gap:28px;padding:25px 20px 0;position:relative}
+.coverage-bars::before{content:"50%";font-size:10px;color:#72858d;position:absolute;left:0;top:0}
+.coverage-bars::after{content:"0%";font-size:10px;color:#72858d;position:absolute;bottom:2px;left:0}
+.coverage-column{width:77px;display:flex;align-items:center;justify-content:flex-end;flex-direction:column;height:100%;position:relative;gap:4px}
+.coverage-column b{font-size:12px;font-variant-numeric:tabular-nums;position:absolute;bottom:calc(var(--h) + 3px)}
+.coverage-column span{display:block;height:var(--h);min-height:1px;width:100%;background:#a6c6c1;border-radius:6px 6px 0 0}
+.coverage-column.current span{background:var(--teal)}
+.coverage-labels{display:flex;justify-content:center;gap:28px;margin-top:-13px;font-size:11px;color:var(--muted);text-align:center}
+.coverage-labels span{width:77px}
+.tests{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line);padding-top:15px;gap:20px}
+.tests b{font-size:27px;line-height:1.1;letter-spacing:-.5px;display:block;font-variant-numeric:tabular-nums}
+.tests span{font-size:11.5px;color:var(--muted)}
+.coverage-note{color:var(--muted);font-size:12px;line-height:1.55;margin-top:auto}
+.compare-frame{border:1px solid var(--line);border-radius:15px;background:#fff;overflow:auto;max-width:100%;-webkit-overflow-scrolling:touch}
+.compare-table{width:100%;min-width:1090px;border-collapse:separate;border-spacing:0;font-size:13px;line-height:1.47}
+.compare-table th,.compare-table td{text-align:left;vertical-align:top;padding:16px 14px;border-bottom:1px solid var(--line);border-right:1px solid #e6ecee;min-width:130px}
+.compare-table th:first-child{min-width:124px}
+.compare-table thead th{background:#eaf0f2;font-size:14px;vertical-align:middle}
+.compare-table th:last-child,.compare-table td:last-child{border-right:0}
+.compare-table tbody tr:last-child th,.compare-table tbody tr:last-child td{border-bottom:none}
+.compare-table tbody th{background:#f5f8f8;font-size:12px;font-weight:650;color:#4c6270}
+.compare-table .cv{background:#edf7f3;border-inline-color:#a8c9c1}
+.compare-table thead .cv{background:#20675f;color:white}
+.compare-table strong{color:#143a39;font-weight:700}
+.compare-table td:not(.cv){color:#425b68}
+.compare-note{margin-top:10px;font-size:11.5px;color:var(--muted)}
+.sources{margin-top:18px;border-top:1px solid var(--line);padding-top:15px;color:var(--muted);font-size:12px}
+.sources summary{cursor:pointer;font-weight:700;color:var(--ink)}
+.sources ul{margin:10px 0 0;padding-left:18px;display:grid;gap:8px}
+.sources a{color:#21675f}
+.closing{padding:0 0 65px}
+.cta{background:var(--navy);color:#f4f9f8;border:1px solid #465e72;border-radius:22px;padding:46px 49px;display:grid;grid-template-columns:1fr auto;gap:36px;align-items:center}
+.cta h2{font-size:clamp(28px,3.9vw,44px);line-height:1.08;letter-spacing:-.045em;margin-bottom:10px}
+.cta p{color:#c9dadf;font-size:15px;max-width:46rem}
+.cta .actions{flex-direction:column;align-items:stretch;margin:0}
+.cta .button{white-space:nowrap}
+footer{padding:0 0 28px;color:var(--muted);font-size:12px}
+.foot{border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:22px;align-items:baseline;padding-top:19px}
+.foot a{font-weight:650}
+@media(max-width:960px){
+  .hero{padding:58px 0}.hero-grid{gap:35px}.hero-copy>p{font-size:16px}
+  .features{grid-template-columns:repeat(3,1fr);gap:12px}.feature{padding:15px}
+  .metrics-grid{grid-template-columns:1.35fr 1fr;gap:12px}.chart-panel,.coverage-panel{padding:18px}
+  .chart-axis,.bar-group{grid-template-columns:116px 1fr;gap:10px}
+}
+@media(max-width:760px){
+  .wrap{padding-inline:20px}.nav{min-height:65px;gap:12px}.nav-links{gap:18px;font-size:12px}.status-pill{display:none}
+  .hero-grid{grid-template-columns:1fr;gap:27px}.hero{padding:42px 0 50px}.hero-copy{max-width:620px}h1{max-width:13ch;font-size:clamp(45px,10vw,68px);margin:14px 0 19px}
+  .actions{margin-top:22px}.demo-stage{max-width:570px;width:100%;margin-inline:auto;padding:13px 12px 7px}
+  .mock-desktop{min-height:315px;padding:22px 17px}.demo-caption{margin-top:9px}
+  .signal-grid{grid-template-columns:1fr;min-height:0}.signal-item{padding:14px 0;border-left:0;border-top:1px solid var(--line);gap:10px}.signal-item:first-child{border-top:0}.signal-item svg{width:29px;height:29px}
+  section{padding:57px 0}.section-head{grid-template-columns:1fr;gap:11px;margin-bottom:25px}.section-head p{font-size:15px}
+  .features{grid-template-columns:1fr;gap:12px}.feature{display:grid;grid-template-columns:minmax(120px,36%) 1fr;gap:10px 14px;padding:15px;align-items:start}.feature-visual{grid-row:span 3;height:100%;min-height:130px}.feature h3{font-size:19px;align-self:end}.feature p{font-size:13px}.feature-list{font-size:12px;grid-column:2}
+  .flow-heading{display:block}.flow-heading p{margin-top:4px}.pipeline{grid-template-columns:1fr 1fr;gap:10px}.pipe-step:not(:last-child)::after{display:none}.pipe-step{padding:13px}
+  .metrics-grid{grid-template-columns:1fr;gap:12px}.chart-panel,.coverage-panel{padding:20px}.coverage-big{font-size:48px}
+  .closing{padding:0 0 40px}.cta{grid-template-columns:1fr;gap:21px;padding:27px 23px}.cta .actions{flex-direction:row;flex-wrap:wrap;align-items:center}.foot{display:block}.foot p+p{margin-top:6px}
+}
+@media(max-width:420px){
+  .wrap{padding-inline:16px}.brand{font-size:18px;gap:8px}.brand-icon{height:30px;width:30px}.nav-links{gap:12px}.nav-links a:first-child{display:none}
+  .hero-copy>p{font-size:15.5px}.button{padding-inline:15px;min-height:44px}
+  .mock-desktop{padding:18px 12px}.mock-panel{padding:15px 13px}.demo-tabs button{min-height:35px}.mock-sub{font-size:10.5px}
+  .feature{grid-template-columns:1fr}.feature-visual{grid-row:auto;height:110px}.feature-list{grid-column:1}.feature h3{margin-top:3px}
+  .chart-panel,.coverage-panel{padding:16px}.chart-head h3,.coverage-panel h3{font-size:17px}.chart-axis,.bar-group{grid-template-columns:100px 1fr;gap:8px}.bar-number{font-size:10.5px;width:44px}.bar-label strong{font-size:11.5px}.bar-label span{font-size:10px}
+  .cta .actions{display:grid;grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="site-head">
+  <div class="wrap nav">
+    <a class="brand" href="#top" aria-label="CuaVoice home">
+      <span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 28 28" fill="none"><path d="M4 14h3l3-7v14l4-17v20l4-17v14l3-7h3" stroke="#bde8d3" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      CuaVoice
+    </a>
+    <nav class="nav-links" aria-label="Main navigation">
+      <a href="#features">Commands</a><a href="#benchmarks">Benchmarks</a><a href="#comparison">Compare</a>
+    </nav>
+    <span class="status-pill"><i aria-hidden="true"></i>Experimental preview</span>
+  </div>
+</header>
+<main id="top">
+  <section class="hero" aria-labelledby="hero-heading">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <div class="tag">A menu-bar assistant for Apple Silicon Macs</div>
+        <h1 id="hero-heading">Speak or type. Stay in your workflow.</h1>
+        <p>Run supported desktop commands, ask questions, and watch for changes without leaving the app you're working in. CuaVoice checks the intended target and shows what happened.</p>
+        <div class="actions">
+          <a class="button primary" href="#features">Explore commands <span aria-hidden="true">↘</span></a>
+          <a class="button secondary" href="#benchmarks">See measured results</a>
+        </div>
+        <p class="micro">Experimental internal preview · English speech recognition · No public installer</p>
+      </div>
+      <div class="demo-stage" aria-label="Illustrative interactive product mockup">
+        <div class="demo-window">
+          <div class="menu-strip">
+            <div class="menu-left"><span class="mock-traffic" aria-hidden="true"><span></span><span></span><span></span></span> macOS workspace</div>
+            <div class="menu-right"><i class="signal-dot" style="background:#398871" aria-hidden="true"></i> CuaVoice ready</div>
+          </div>
+          <div class="mock-desktop">
+            <div class="mock-heading"><strong>One command, one visible result.</strong><span>Illustrative demo</span></div>
+            <div class="mock-panel">
+              <div class="mock-title"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="9" fill="#24695e"/><path d="M7 16h3l2-6v12l4-16v20l4-16v12l2-6h3" fill="none" stroke="#d4f2db" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="demo-title">Quick Command</span></div>
+              <p id="demo-sub" class="mock-sub">Typed command · intended target verified</p>
+              <div class="commandbox"><code id="demo-command">Open example.com in Ardia</code><span class="run-label" id="demo-action" aria-hidden="true">Run</span></div>
+              <div class="mock-result" aria-live="polite"><span class="mock-check" aria-hidden="true">✓</span><span id="demo-receipt">URL-open request accepted. Page load is not verified.</span></div>
+            </div>
+            <div class="demo-tabs" aria-label="Choose an illustrative command">
+              <button type="button" aria-pressed="true" data-demo="open">Open a site</button>
+              <button type="button" aria-pressed="false" data-demo="voice">Voice</button>
+              <button type="button" aria-pressed="false" data-demo="screen">Analyze screen</button>
+              <button type="button" aria-pressed="false" data-demo="check">Checkbox</button>
+            </div>
+          </div>
+        </div>
+        <p class="demo-caption">Illustrative interface. Selecting an example changes the mockup only; no desktop action is executed.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="signal-strip">
+    <div class="wrap signal-grid">
+      <div class="signal-item"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="7" y="9" width="26" height="19" rx="3"/><path d="M15 33h10m-5-5v5M11 14h18M14 18h3m3 0h3m3 0h3m-15 4h12"/></svg><div><strong>Native menu-bar workflow</strong><span>Quick Command and voice modes</span></div></div>
+      <div class="signal-item"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="9" y="9" width="22" height="22" rx="4"/><rect x="14" y="14" width="12" height="12" rx="2"/><path d="M15 5v4m10-4v4M15 31v4m10-4v4M5 15h4m-4 10h4m22-10h4m-4 10h4"/></svg><div><strong>Local speech recognition</strong><span>TinyASR for English input</span></div></div>
+      <div class="signal-item"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 5l13 5v10c0 8-5 12-13 15C12 32 7 28 7 20V10l13-5z"/><path d="m14 20 4 4 8-9"/></svg><div><strong>Visible, scoped results</strong><span>Target checks and explicit receipts</span></div></div>
+    </div>
+  </div>
+
+  <section id="features" aria-labelledby="features-heading">
+    <div class="wrap">
+      <div class="section-head"><h2 id="features-heading">Built around the work you already do.</h2><p>Use a typed command, start a listening session, or ask CuaVoice to monitor a chosen condition. Supported direct commands can run from one explicit instruction; workflows may require a preview.</p></div>
+      <div class="features">
+        <article class="feature">
+          <div class="feature-visual" aria-hidden="true">
+            <svg viewBox="0 0 290 132"><rect x="25" y="22" width="240" height="88" rx="8" fill="#fbfefd" stroke="#9cbbb9"/><path d="M25 43h240" stroke="#cbdcda"/><circle cx="37" cy="32" r="3" fill="#cc8874"/><circle cx="47" cy="32" r="3" fill="#d0ad69"/><circle cx="57" cy="32" r="3" fill="#79ac95"/><rect x="40" y="54" width="210" height="26" rx="5" fill="#edf5f3" stroke="#9bbeb7"/><text x="49" y="71" font-size="12" font-family="system-ui,sans-serif" fill="#234b47" font-weight="600">Open Calculator</text><rect x="199" y="58" width="42" height="18" rx="4" fill="#24695e"/><text x="210" y="70" font-size="10" font-family="system-ui,sans-serif" fill="#fff" font-weight="600">Run</text><circle cx="47" cy="92" r="6" fill="#daf0e3"/><path d="m44 92 2 2 4-4" stroke="#286a56" stroke-width="1.5" fill="none"/><rect x="58" y="89" width="106" height="5" rx="2.5" fill="#a9c4bf"/></svg>
+          </div>
+          <h3>Quick Command</h3>
+          <p>Type a direct request and Run. CuaVoice checks the intended app or window before issuing supported actions.</p>
+          <ul class="feature-list"><li>Open Calculator or Ardia</li><li>Open an explicit address in Ardia</li><li>Typed scroll and exact-label checkbox controls</li></ul>
+        </article>
+        <article class="feature">
+          <div class="feature-visual" aria-hidden="true">
+            <svg viewBox="0 0 290 132"><rect x="22" y="36" width="246" height="60" rx="12" fill="#24465a"/><circle cx="55" cy="66" r="16" fill="#385e71"/><path d="M43 66h4l4-10 5 20 5-26 5 16h3" fill="none" stroke="#bde8d3" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><text x="81" y="60" fill="#f8fbfa" font-size="12" font-weight="700" font-family="system-ui,sans-serif">Listening</text><text x="81" y="77" fill="#bad0d7" font-size="10" font-family="system-ui,sans-serif">Continuous mode</text><rect x="211" y="53" width="42" height="26" rx="6" fill="#536c77"/><text x="220" y="70" fill="#fff" font-size="11" font-family="system-ui,sans-serif">Stop</text><circle cx="145" cy="19" r="7" fill="#c8e6d5"/><path d="M145 19v10" stroke="#8fb9b0" stroke-width="1.5"/></svg>
+          </div>
+          <h3>Voice sessions</h3>
+          <p>Speak a command or ask a question. English recognition runs locally; optional model answers use configured services.</p>
+          <ul class="feature-list"><li>One command, wake phrase or continuous</li><li>Manual continuous until stopped</li><li>Wake shortcut: 15s idle timeout</li></ul>
+        </article>
+        <article class="feature">
+          <div class="feature-visual" aria-hidden="true">
+            <svg viewBox="0 0 290 132"><rect x="39" y="24" width="212" height="84" rx="9" fill="#fbfefd" stroke="#9ebdb9"/><path d="M39 44h212" stroke="#d5e5e1"/><text x="51" y="38" fill="#285e57" font-family="system-ui,sans-serif" font-size="10" font-weight="700">Watch &amp; Notify</text><path d="M57 91V55m0 36h178" stroke="#c7dcd5" stroke-width="1.5"/><path d="M58 84l35-4 23-22 20 8 31-6 33-22 35-1" fill="none" stroke="#248071" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M57 58h176" stroke="#c88561" stroke-width="1.4" stroke-dasharray="4 3"/><circle cx="169" cy="59" r="5" fill="#e4a17f"/><rect x="174" y="73" width="56" height="15" rx="4" fill="#e1f0e8"/><text x="179" y="83" fill="#32715c" font-size="8" font-family="system-ui,sans-serif">Condition met</text></svg>
+          </div>
+          <h3>Watch &amp; Notify</h3>
+          <p>Choose a supported file-size or window-title condition, then let CuaVoice check it for up to five minutes.</p>
+          <ul class="feature-list"><li>Selected file-size or window-title watch</li><li>Cancel or expire without a notice</li><li>macOS request acceptance, not delivery proof</li></ul>
+        </article>
+      </div>
+      <div class="flow" aria-labelledby="flow-title">
+        <div class="flow-heading"><h3 id="flow-title">What happens after an instruction</h3><p>Conceptual flow, not a screenshot</p></div>
+        <div class="pipeline">
+          <div class="pipe-step"><strong>01. Input</strong><span>Type or speak in a fresh command turn.</span></div>
+          <div class="pipe-step"><strong>02. Target check</strong><span>For supported actions, validate the intended app/window; don’t rebind silently.</span></div>
+          <div class="pipe-step"><strong>03. Action or answer</strong><span>Native controls, Ardia or a configured model, as applicable.</span></div>
+          <div class="pipe-step"><strong>04. Result</strong><span>Report accepted, verified, refused, or unconfirmed outcomes.</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="benchmarks" class="bench" aria-labelledby="benchmark-heading">
+    <div class="wrap">
+      <div class="section-head"><h2 id="benchmark-heading">Measured, not guessed.</h2><p>Local synthetic fixtures establish latency and test boundaries. These numbers do not measure a live end-to-end voice or desktop command, and should not be used as competitor speed comparisons.</p></div>
+      <div class="metrics-grid">
+        <article class="chart-panel">
+          <div class="chart-head"><h3>Selected fixture timings</h3><span>Milliseconds</span></div>
+          <div class="legend"><span><i aria-hidden="true"></i>p50 median</span><span><i class="p95" aria-hidden="true"></i>p95</span></div>
+          <div class="chart-axis" aria-hidden="true"><span></span><div class="ticks"><span>0</span><span>30</span><span>60</span><span>90</span><span>120</span></div></div>
+          <div class="bar-group" role="group" aria-label="Quick Command hidden AppKit fixture: p50 103.67 milliseconds, p95 106.93 milliseconds">
+            <div class="bar-label"><strong>Quick Command</strong><span>Hidden AppKit fixture + process startup</span></div>
+            <div class="bar-pair"><div class="bar-row"><span class="track" aria-hidden="true"><span class="fill" style="--w:86.39%"></span></span><span class="bar-number">103.67</span></div><div class="bar-row tail"><span class="track" aria-hidden="true"><span class="fill" style="--w:89.11%"></span></span><span class="bar-number">106.93</span></div></div>
+          </div>
+          <div class="bar-group" role="group" aria-label="TinyASR warm synthetic decode: p50 67.4 milliseconds, p95 73.5 milliseconds">
+            <div class="bar-label"><strong>TinyASR</strong><span>Warm decode · 12 synthetic negation PCM cases</span></div>
+            <div class="bar-pair"><div class="bar-row"><span class="track" aria-hidden="true"><span class="fill" style="--w:56.17%"></span></span><span class="bar-number">67.40</span></div><div class="bar-row tail"><span class="track" aria-hidden="true"><span class="fill" style="--w:61.25%"></span></span><span class="bar-number">73.50</span></div></div>
+          </div>
+          <div class="bar-group" role="group" aria-label="Mock Type runtime: p50 91.10 milliseconds, p95 93.01 milliseconds">
+            <div class="bar-label"><strong>Mock Type</strong><span>Local synthetic runtime/protocol</span></div>
+            <div class="bar-pair"><div class="bar-row"><span class="track" aria-hidden="true"><span class="fill" style="--w:75.92%"></span></span><span class="bar-number">91.10</span></div><div class="bar-row tail"><span class="track" aria-hidden="true"><span class="fill" style="--w:77.51%"></span></span><span class="bar-number">93.01</span></div></div>
+          </div>
+          <div class="bar-group" role="group" aria-label="Mock checkbox runtime: p50 92.16 milliseconds, p95 93.04 milliseconds">
+            <div class="bar-label"><strong>Mock checkbox</strong><span>Local synthetic runtime/protocol</span></div>
+            <div class="bar-pair"><div class="bar-row"><span class="track" aria-hidden="true"><span class="fill" style="--w:76.80%"></span></span><span class="bar-number">92.16</span></div><div class="bar-row tail"><span class="track" aria-hidden="true"><span class="fill" style="--w:77.53%"></span></span><span class="bar-number">93.04</span></div></div>
+          </div>
+          <p class="chart-note">Historical controlled measurements on Apple Silicon. The four rows time different scopes; their values are not directly comparable command times. Small same-binary differences are measurement noise, not a speedup. No real apps, user speech or external model latency are evaluated by these figures.</p>
+        </article>
+        <article class="coverage-panel">
+          <h3>Tracked source coverage</h3>
+          <div class="coverage-top"><div class="coverage-big">48.10%</div><div class="coverage-delta">+9.68 pp</div></div>
+          <div class="coverage-bars" role="img" aria-label="Scoped line coverage increased from 38.42 percent at earlier baseline to 48.10 percent at later measured checkpoint">
+            <div class="coverage-column" style="--h:76.84%"><b>38.42%</b><span></span></div><div class="coverage-column current" style="--h:96.2%"><b>48.10%</b><span></span></div>
+          </div>
+          <div class="coverage-labels" aria-hidden="true"><span>Baseline</span><span>Later check</span></div>
+          <div class="tests"><div><b>397</b><span>automated tests passed</span></div><div><b>1</b><span>existing test ignored</span></div></div>
+          <p class="coverage-note">The figures refer to scoped line-coverage measurements and a reviewed 0.3.39 test checkpoint. Coverage measures exercised source lines within the test scope, not feature completion or live production reliability.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="comparison" aria-labelledby="comparison-heading">
+    <div class="wrap">
+      <div class="section-head"><h2 id="comparison-heading">Different tools for different jobs.</h2><p>Choose the workflow that fits your needs. These examples compare documented capabilities, not price, accuracy, or speed. No identical benchmark data is available for an apples-to-apples latency ranking.</p></div>
+      <div class="compare-frame" tabindex="0" role="region" aria-label="Product comparison, scroll horizontally on small screens">
+        <table class="compare-table">
+          <thead><tr><th scope="col">Workflow</th><th class="cv" scope="col">CuaVoice<br><small>Experimental</small></th><th scope="col">Apple Voice Control</th><th scope="col">Siri<br><small>Apple Intelligence</small></th><th scope="col">Talon</th><th scope="col">Raycast</th><th scope="col">Keyboard Maestro</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Primary interaction</th><td class="cv"><strong>Voice and typed commands</strong> in a menu-bar assistant</td><td>Spoken macOS and app navigation</td><td>Voice assistant and contextual requests</td><td>Hands-free speech and scripted commands</td><td>Hotkey launcher, commands and Quicklinks</td><td>Macro triggers and actions</td></tr>
+            <tr><th scope="row">Speech</th><td class="cv">Local TinyASR English decoding; single, continuous and wake modes</td><td>Dictation and spoken UI commands; offline after one-time download</td><td>Spoken questions and requests in supported configurations</td><td>Dictation, speech commands and optional compatible gaze/noise input</td><td>Dictation and voice prompts</td><td>Documented macro triggers include hotkeys, typed strings and app/window events</td></tr>
+            <tr><th scope="row">Desktop actions</th><td class="cv">Scoped direct app and browser requests; typed scroll / exact checkbox controls</td><td>Spoken control using UI labels, number and grid overlays</td><td>Supported contextual actions in apps</td><td>Custom scripted voice commands</td><td>AI Extensions can expose tools and actions</td><td>Macros can automate sequences of actions</td></tr>
+            <tr><th scope="row">Screen context</th><td class="cv">Explicit Analyze screen sends one intended-window screenshot to the configured vision model</td><td>Name, number and grid overlays assist on-screen selection</td><td>Questions about on-screen content on supported configurations</td><td>Compatible gaze input and scripts can guide desktop interactions</td><td>Screen Awareness offers focused window, selected text and screenshot context</td><td>OCR Image action extracts on-screen text</td></tr>
+            <tr><th scope="row">Reusable workflows</th><td class="cv">Prepared multi-step workflows and file/window Watch &amp; Notify</td><td>Custom spoken commands</td><td>Supported app actions</td><td>User-defined command scripts</td><td>Extensions and launcher commands</td><td>Recorded and authored, trigger-based macros</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="compare-note">On small screens, scroll the matrix horizontally. Cells describe reviewed feature examples; they do not imply a competitor lacks other capabilities. Siri screen/app features refer to the supported Apple Intelligence configurations described in macOS 27 beta documentation.</p>
+      <details class="sources">
+        <summary>Official references · reviewed Dec 30, 2026</summary>
+        <ul>
+          <li>Apple: <a href="https://support.apple.com/en-au/guide/mac-help/mh40719/27/mac/27" rel="noopener noreferrer">Voice Control commands</a>, <a href="https://support.apple.com/en-gb/guide/mac-help/mchl9899c8a5/27/mac/27" rel="noopener noreferrer">custom commands</a>, <a href="https://support.apple.com/en-il/guide/mac-help/mchl63d14732/mac" rel="noopener noreferrer">setup and offline use</a>.</li>
+          <li>Siri and Apple Intelligence: <a href="https://support.apple.com/en-au/guide/mac-help/iphmk4p88mkuky/27/mac/27" rel="noopener noreferrer">on-screen questions</a>, <a href="https://support.apple.com/en-au/guide/mac-help/g8vk8xe4xtmk/27/mac/27" rel="noopener noreferrer">app actions</a>.</li>
+          <li>Talon: <a href="https://talonvoice.com/" rel="noopener noreferrer">overview</a>, <a href="https://talonvoice.com/docs/reference/official.html" rel="noopener noreferrer">official reference</a>.</li>
+          <li>Raycast: <a href="https://manual.raycast.com/quickstart" rel="noopener noreferrer">Quickstart</a>, <a href="https://manual.raycast.com/ai/dictation" rel="noopener noreferrer">Dictation</a>, <a href="https://manual.raycast.com/ai/ai-extensions" rel="noopener noreferrer">AI Extensions</a>, <a href="https://manual.raycast.com/ai/screen-awareness" rel="noopener noreferrer">Screen Awareness</a>.</li>
+          <li>Keyboard Maestro: <a href="https://wiki.keyboardmaestro.com/manual/Quick_Start" rel="noopener noreferrer">Quick Start</a>, <a href="https://wiki.keyboardmaestro.com/action/OCR_Image" rel="noopener noreferrer">OCR Image</a>.</li>
+        </ul>
+      </details>
+    </div>
+  </section>
+
+  <section class="closing" id="preview" aria-labelledby="preview-heading">
+    <div class="wrap">
+      <div class="cta">
+        <div><h2 id="preview-heading">An internal preview, built for real feedback.</h2><p>CuaVoice is experimental software for Apple Silicon Macs. Team access is managed separately; no public installer is offered. Onboarding uses the macOS permissions required for each feature, and supported actions remain scoped to verified targets.</p></div>
+        <div class="actions"><a href="#features" class="button primary">Review supported commands</a><a href="#benchmarks" class="button secondary">Review test evidence</a></div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="wrap foot"><p>CuaVoice · Experimental macOS assistant · Internal preview</p><p>All product illustrations are synthetic. No affiliation with the comparison products.</p></div>
+</footer>
+<script>
+(function(){
+  "use strict";
+  var samples={
+    open:{title:"Quick Command",sub:"Typed command · intended target verified",command:"Open example.com in Ardia",action:"Run",receipt:"URL-open request accepted. Page load is not verified."},
+    voice:{title:"Voice command",sub:"Fresh spoken turn · local English recognition",command:"Open Calculator",action:"Spoken",receipt:"Application-open request accepted. Foreground window not verified."},
+    screen:{title:"Analyze screen",sub:"Explicit request · intended window",command:"Analyze screen",action:"Run",receipt:"Illustrative: sends one screenshot to the configured vision model. No click or write."},
+    check:{title:"Quick Command",sub:"Typed only · exact-label control",command:'Check checkbox "Show Grid"',action:"Run",receipt:"Illustrative: exact checkbox state verified when the target and control are supported."}
+  };
+  var buttons=Array.from(document.querySelectorAll("[data-demo]"));
+  var fields=["title","sub","command","action","receipt"];
+  buttons.forEach(function(button){
+    button.addEventListener("click",function(){
+      var item=samples[button.dataset.demo];if(!item)return;
+      fields.forEach(function(name){document.getElementById("demo-"+name).textContent=item[name];});
+      buttons.forEach(function(b){b.setAttribute("aria-pressed",String(b===button));});
+    });
+  });
+})();
+</script>
+</body>
+</html>
